@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>PRF · Painel de Estudos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #1e293b;
+            padding: 16px 12px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: #0a2a44;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+            padding: 18px 16px;
+            margin-bottom: 24px;
+            transition: box-shadow 0.1s;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #e9edf2;
+        }
+
+        .stat .number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0a2a44;
+        }
+
+        .stat .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #475569;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 10px;
+            margin: 10px 0 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: #2563eb;
+            height: 100%;
+            width: 0%;
+            border-radius: 40px;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 12px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .filtros button, .filtros input {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid #d1d9e6;
+            background: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .filtros button.ativo {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .filtros input {
+            flex: 1;
+            min-width: 150px;
+            padding: 6px 14px;
+        }
+
+        .disciplina {
+            border: 1px solid #e9edf2;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .disciplina-header {
+            background: #f8fafc;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 1px solid transparent;
+            transition: background 0.1s;
+        }
+
+        .disciplina-header:hover {
+            background: #f1f5f9;
+        }
+
+        .disciplina-header .badge {
+            background: #e2e8f0;
+            border-radius: 40px;
+            padding: 2px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .disciplina.concluida .disciplina-header {
+            background: #dcfce7;
+            border-bottom-color: #bbf7d0;
+        }
+
+        .topicos {
+            padding: 6px 16px 16px;
+            display: none;
+        }
+
+        .topicos.aberto {
+            display: block;
+        }
+
+        .topico-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        .topico-item:last-child {
+            border-bottom: 0;
+        }
+
+        .topico-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .topico-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .topico-item.marcado label {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .progresso-disciplina {
+            margin: 20px 0 8px;
+        }
+
+        .barra-disciplina {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .barra-disciplina .nome {
+            width: 110px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .barra-disciplina .barra {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .barra-disciplina .barra .fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 30px;
+            width: 0%;
+        }
+
+        .barra-disciplina .pct {
+            font-size: 0.75rem;
+            min-width: 40px;
+            text-align: right;
+            color: #334155;
+        }
+
+        /* cronograma */
+        .crono-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 14px;
+        }
+
+        .crono-form input, .crono-form select, .crono-form button {
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #d1d9e6;
+            font-size: 0.8rem;
+            background: white;
+        }
+
+        .crono-form button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 18px;
+        }
+
+        .crono-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .crono-tabela th {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 2px solid #e2e8f0;
+            font-weight: 600;
+        }
+
+        .crono-tabela td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #eef2f6;
+            vertical-align: middle;
+        }
+
+        .crono-tabela .status-badge {
+            background: #e2e8f0;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-badge.concluido {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .btn-acao {
+            background: none;
+            border: 1px solid #d1d9e6;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .btn-acao.concluir {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        /* calendário */
+        .calendario-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .calendario-grid .dia {
+            background: #f8fafc;
+            border-radius: 8px;
+            aspect-ratio: 1/1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: 1px solid #e9edf2;
+            cursor: default;
+            padding: 2px;
+        }
+
+        .calendario-grid .dia.tem-estudo {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            font-weight: 600;
+        }
+
+        .calendario-grid .dia .dia-num {
+            font-size: 0.9rem;
+        }
+
+        .calendario-grid .dia .dot {
+            width: 6px;
+            height: 6px;
+            background: #2563eb;
+            border-radius: 50%;
+            margin-top: 2px;
+        }
+
+        .calendario-mes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .calendario-mes button {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 8px;
+        }
+
+        .legenda-cal {
+            display: flex;
+            gap: 12px;
+            font-size: 0.7rem;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .legenda-cal span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legenda-cal .quadrado {
+            width: 12px;
+            height: 12px;
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 3px;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0 8px;
+        }
+
+        .acoes button {
+            background: white;
+            border: 1px solid #d1d9e6;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .acoes button.danger {
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+
+        /* responsive */
+        @media (min-width: 768px) {
+            body { padding: 24px 32px; }
+            .dashboard-grid { grid-template-columns: repeat(4, 1fr); }
+            .filtros { gap: 16px; }
+            .crono-form { flex-wrap: nowrap; }
+            .crono-form input, .crono-form select { flex: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .stat .number { font-size: 1.3rem; }
+            .barra-disciplina .nome { width: 80px; }
+            .crono-tabela { font-size: 0.7rem; }
+        }
+
+        /* util */
+        .hidden { display: none !important; }
+        .mt-1 { margin-top: 8px; }
+        .mb-1 { margin-bottom: 8px; }
+        .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .text-center { text-align: center; }
+        .w-full { width: 100%; }
+        .gap-2 { gap: 8px; }
+    </style>
+</head>
+<body>
+
+<h1>🚔 PRF · Painel de Estudos</h1>
+
+<!-- DASHBOARD -->
+<div class="card">
+    <div class="dashboard-grid" id="dashboardStats">
+        <div class="stat"><div class="number" id="totalEstudados">0</div><div class="label">Estudados</div></div>
+        <div class="stat"><div class="number" id="totalRestantes">0</div><div class="label">Restantes</div></div>
+        <div class="stat"><div class="number" id="pctConcluido">0%</div><div class="label">Concluído</div></div>
+        <div class="stat"><div class="number" id="diasEstudados">0</div><div class="label">Dias estudados</div></div>
+    </div>
+    <div>
+        <div class="progress-text"><span id="progressoTexto">0 / 0</span><span id="percentualTexto">0%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressoBarra" style="width:0%"></div></div>
+    </div>
+    <div class="flex" style="margin-top:8px;font-size:0.8rem;color:#475569;">
+        <span>🔥 Sequência atual: <strong id="sequenciaAtual">0</strong> dias</span>
+    </div>
+</div>
+
+<!-- FILTROS + BUSCA -->
+<div class="card">
+    <div class="filtros">
+        <button class="ativo" data-filtro="todas">Todas</button>
+        <button data-filtro="nao">Não estudadas</button>
+        <button data-filtro="estudadas">Estudadas</button>
+        <input type="text" id="buscaTopico" placeholder="Buscar tópico...">
+    </div>
+    <div id="containerDisciplinas"></div>
+</div>
+
+<!-- PROGRESSO POR DISCIPLINA -->
+<div class="card">
+    <h2>📊 Progresso por disciplina</h2>
+    <div id="progressoDisciplinas"></div>
+</div>
+
+<!-- CRONOGRAMA -->
+<div class="card">
+    <h2>📅 Meu Cronograma</h2>
+    <div class="crono-form">
+        <input type="date" id="cronoData" value="2026-08-11">
+        <input type="text" id="cronoDisciplina" placeholder="Disciplina" list="listaDisciplinas">
+        <datalist id="listaDisciplinas"></datalist>
+        <input type="text" id="cronoTopico" placeholder="Tópico">
+        <input type="time" id="cronoHoraInicio" value="19:00">
+        <input type="time" id="cronoHoraFim" value="20:30">
+        <input type="text" id="cronoObs" placeholder="Obs">
+        <select id="cronoStatus"><option value="Planejado">Planejado</option><option value="Concluído">Concluído</option></select>
+        <button id="btnAdicionarCrono">+ Adicionar</button>
+    </div>
+    <div style="overflow-x:auto;">
+        <table class="crono-tabela" id="tabelaCrono">
+            <thead><tr><th>Data</th><th>Disciplina</th><th>Tópico</th><th>Horário</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="corpoCrono"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CALENDÁRIO -->
+<div class="card">
+    <h2>📆 Calendário</h2>
+    <div class="calendario-mes">
+        <button id="calAnterior">◀</button>
+        <span id="calTitulo">Agosto 2026</span>
+        <button id="calProximo">▶</button>
+    </div>
+    <div class="calendario-grid" id="calGrid"></div>
+    <div class="legenda-cal"><span><span class="quadrado"></span> Dia com estudo</span></div>
+    <div id="calDetalhes" style="margin-top:8px;font-size:0.85rem;background:#f8fafc;padding:8px 12px;border-radius:12px;"></div>
+</div>
+
+<!-- AÇÕES GLOBAIS -->
+<div class="acoes">
+    <button id="exportarJSON">📤 Exportar progresso</button>
+    <button id="importarJSON">📥 Importar progresso</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none">
+    <button id="resetarProgresso" class="danger">⚠️ Resetar progresso</button>
+</div>
+
+<script>
+    (function() {
+        // ----- DADOS (edital completo) -----
+        const disciplinasRaw = [
+            { nome: "Língua Portuguesa", topicos: [
+                "Compreensão e interpretação de textos", "Tipos e gêneros textuais", "Ortografia oficial",
+                "Coesão textual", "Referenciação", "Substituição", "Repetição", "Conectores",
+                "Sequenciação textual", "Tempos e modos verbais", "Estrutura morfossintática",
+                "Classes de palavras", "Coordenação", "Subordinação", "Pontuação", "Concordância verbal",
+                "Concordância nominal", "Regência verbal", "Regência nominal", "Crase",
+                "Colocação dos pronomes átonos", "Reescrita de frases e parágrafos",
+                "Significação das palavras", "Substituição de palavras/trechos",
+                "Reorganização de orações e períodos", "Reescrita em diferentes gêneros e níveis de formalidade",
+                "Correspondência oficial", "Redação oficial", "Finalidade dos expedientes oficiais",
+                "Adequação da linguagem", "Adequação do formato ao gênero"
+            ] },
+            { nome: "Raciocínio Lógico-Matemático", topicos: [
+                "Equações de 1º grau", "Equações de 2º grau", "Sistemas lineares", "Funções",
+                "Função afim", "Função quadrática", "Função exponencial", "Função logarítmica",
+                "Análise gráfica", "Aplicações de funções", "Razão", "Proporção",
+                "Regra de três simples", "Regra de três composta", "Porcentagem", "Sequências numéricas",
+                "Progressão aritmética — PA", "Progressão geométrica — PG", "Contagem", "Probabilidade",
+                "Estatística básica", "Interpretação de tabelas", "Interpretação de gráficos", "Média",
+                "Desvios", "Teoria dos conjuntos", "Figuras planas", "Escalas", "Figuras espaciais",
+                "Projeções", "Planificações", "Cortes", "Áreas", "Volumes", "Estimativas",
+                "Aplicações métricas"
+            ] },
+            { nome: "Informática", topicos: [
+                "Internet", "Intranet", "Tecnologias relacionadas à Internet/Intranet", "Navegadores",
+                "Correio eletrônico", "Grupos de discussão", "Ferramentas de busca", "Redes sociais",
+                "Ferramentas colaborativas", "Sistema operacional Windows", "Acesso remoto a computadores",
+                "Transferência de informações e arquivos", "Áudio, vídeo e multimídia",
+                "Transformação digital", "Internet das Coisas — IoT", "Big Data", "Inteligência Artificial",
+                "Segurança da informação", "Vírus", "Worms", "Phishing", "Pragas virtuais", "Antivírus",
+                "Firewall", "Anti-spyware", "VPN", "Computação em nuvem — Cloud Computing"
+            ] },
+            { nome: "Física", topicos: [
+                "Cinemática escalar", "Cinemática vetorial", "Movimento circular", "Leis de Newton",
+                "Aplicações das leis de Newton", "Trabalho", "Potência", "Energia cinética",
+                "Energia potencial", "Atrito", "Conservação da energia", "Transformações de energia",
+                "Quantidade de movimento", "Conservação da quantidade de movimento", "Impulso", "Colisões"
+            ] },
+            { nome: "Ética e Cidadania", topicos: [
+                "Ética", "Moral", "Princípios", "Valores", "Ética e função pública", "Integridade",
+                "Ética no setor público", "Princípio da moralidade administrativa", "Art. 37 da Constituição",
+                "Deveres dos servidores públicos", "Lei nº 8.112/1990", "Política de governança pública federal",
+                "Decreto nº 9.203/2017", "Promoção da ética", "Regras de conduta dos servidores",
+                "Código de Ética do Servidor Público", "Decreto nº 1.171/1994", "Sistema de Gestão da Ética",
+                "Comissões de Ética", "Decreto nº 6.029/2007", "Código de Conduta da Alta Administração Federal",
+                "Ética e democracia", "Cidadania", "Transparência ativa", "Acesso à informação",
+                "Lei nº 12.527/2011 — LAI", "Decreto nº 7.724/2012", "Conflito de interesses", "Nepotismo",
+                "Lei nº 12.813/2013", "Decreto nº 7.203/2010"
+            ] },
+            { nome: "Geopolítica Brasileira", topicos: [
+                "Brasil político", "Nação", "Território", "Organização do Estado brasileiro",
+                "Divisão inter-regional do trabalho e produção", "Estrutura urbana brasileira",
+                "Grandes metrópoles", "Distribuição espacial da população", "Migrações internas",
+                "Integração entre indústria e estrutura urbana", "Setor agrícola brasileiro",
+                "Rede de transportes", "Modais de transporte", "Principais infraestruturas",
+                "Internacionalização da economia brasileira", "Geografia e gestão ambiental",
+                "Biomas brasileiros", "Domínios naturais", "Ecossistemas"
+            ] },
+            { nome: "Língua Estrangeira (Inglês/Espanhol)", topicos: [
+                "Compreensão de textos escritos (Inglês)", "Itens gramaticais (Inglês)",
+                "Compreensão de textos escritos (Espanhol)", "Itens gramaticais (Espanhol)"
+            ] },
+            { nome: "Legislação de Trânsito", topicos: [
+                "Lei nº 9.503/1997 — CTB", "Alterações da Lei nº 14.071/2020",
+                "Sistema Nacional de Trânsito", "Normas gerais de circulação e conduta",
+                "Pedestres", "Veículos", "Registro e licenciamento", "Habilitação", "Infrações",
+                "Penalidades", "Medidas administrativas", "Crimes de trânsito",
+                "Processo administrativo de trânsito", "Fiscalização", "Sinalização",
+                "Responsabilidades dos órgãos", "Competências da PRF",
+                "Lei nº 5.970/1973", "Resolução CONTRAN nº 04/1998", "Resolução CONTRAN nº 14/1998",
+                "Resolução CONTRAN nº 24/1998", "Resolução CONTRAN nº 36/1998", "Resolução CONTRAN nº 92/1999",
+                "Resolução CONTRAN nº 110/2000", "Resolução CONTRAN nº 160/2004", "Resolução CONTRAN nº 210/2006",
+                "Resolução CONTRAN nº 211/2006", "Resolução CONTRAN nº 216/2006", "Resolução CONTRAN nº 227/2007",
+                "Resolução CONTRAN nº 253/2007", "Resolução CONTRAN nº 254/2007", "Resolução CONTRAN nº 290/2008",
+                "Resolução CONTRAN nº 349/2010", "Resolução CONTRAN nº 360/2010", "Resolução CONTRAN nº 432/2013",
+                "Resolução CONTRAN nº 441/2013", "Resolução CONTRAN nº 471/2013", "Resolução CONTRAN nº 508/2014",
+                "Resolução CONTRAN nº 520/2015", "Resolução CONTRAN nº 525/2015", "Resolução CONTRAN nº 552/2015",
+                "Resolução CONTRAN nº 561/2015", "Resolução CONTRAN nº 667/2017", "Resolução CONTRAN nº 735/2018",
+                "Resolução CONTRAN nº 740/2018", "Resolução CONTRAN nº 780/2019",
+                "Resolução CONTRAN nº 789/2020 — Anexo I", "Resolução CONTRAN nº 798/2020",
+                "Resolução CONTRAN nº 803/2020", "Resolução CONTRAN nº 806/2020", "Resolução CONTRAN nº 809/2020",
+                "Resolução CONTRAN nº 810/2020"
+            ] },
+            { nome: "Direito Administrativo", topicos: [
+                "Organização administrativa", "Centralização", "Descentralização", "Concentração",
+                "Desconcentração", "Administração direta", "Administração indireta", "Autarquias",
+                "Fundações", "Empresas públicas", "Sociedades de economia mista", "Atos administrativos",
+                "Conceito", "Requisitos", "Atributos", "Classificação", "Espécies", "Agentes públicos",
+                "Lei nº 8.112/1990", "Disposições constitucionais", "Conceito e espécies de agentes",
+                "Cargo", "Emprego", "Função pública", "Carreira de Policial Rodoviário Federal",
+                "Lei nº 9.654/1998", "Lei nº 12.855/2013", "Lei nº 13.712/2018", "Decreto nº 8.282/2014",
+                "Poder hierárquico", "Poder disciplinar", "Poder regulamentar", "Poder de polícia",
+                "Abuso de poder", "Licitação", "Princípios", "Dispensa", "Inexigibilidade", "Modalidades",
+                "Tipos", "Procedimento", "Controle da Administração", "Controle administrativo",
+                "Controle judicial", "Controle legislativo", "Responsabilidade civil do Estado",
+                "Responsabilidade por ação", "Responsabilidade por omissão", "Requisitos",
+                "Excludentes e atenuantes", "Regime jurídico-administrativo", "Princípios expressos e implícitos"
+            ] },
+            { nome: "Direito Constitucional", topicos: [
+                "Poder constituinte", "Poder constituinte originário", "Poder constituinte derivado",
+                "Reforma constitucional", "Revisão constitucional", "Limitações ao poder de reforma",
+                "Emendas constitucionais", "Direitos e deveres fundamentais", "Direitos individuais e coletivos",
+                "Vida", "Liberdade", "Igualdade", "Segurança", "Propriedade", "Direitos sociais",
+                "Nacionalidade", "Cidadania", "Direitos políticos", "Garantias constitucionais",
+                "Remédios constitucionais", "Poder Executivo", "Forma de governo", "Sistema de governo",
+                "Chefia de Estado", "Chefia de Governo", "Presidente da República",
+                "Competências e responsabilidades", "União", "Bens da União", "Competências da União",
+                "Defesa do Estado", "Instituições democráticas", "Forças Armadas", "Segurança Pública",
+                "Organização da segurança pública", "Art. 144 da Constituição", "Atribuições constitucionais da PRF",
+                "Ordem social", "Seguridade social", "Meio ambiente", "Família", "Criança", "Adolescente",
+                "Idoso", "Índio"
+            ] },
+            { nome: "Direito Penal", topicos: [
+                "Princípios básicos", "Aplicação da lei penal", "Lei penal no tempo", "Tempo do crime",
+                "Conflito de leis penais", "Lei penal no espaço", "Lugar do crime", "Territorialidade",
+                "Extraterritorialidade", "Tipicidade", "Dolo", "Culpa", "Erro de tipo", "Crime consumado",
+                "Tentativa", "Crime impossível", "Punibilidade", "Extinção da punibilidade", "Ilicitude",
+                "Excludentes de ilicitude", "Excesso punível", "Culpabilidade", "Excludentes de culpabilidade",
+                "Imputabilidade", "Erro de proibição", "Crimes contra a pessoa", "Crimes contra o patrimônio",
+                "Crimes contra a dignidade sexual", "Crimes contra a incolumidade pública",
+                "Crimes contra a fé pública", "Crimes contra a Administração Pública"
+            ] },
+            { nome: "Direito Processual Penal", topicos: [
+                "Ação penal", "Conceito", "Características", "Espécies", "Condições da ação",
+                "Termo Circunstanciado de Ocorrência — TCO", "Lei nº 9.099/1995", "Atos processuais",
+                "Forma", "Lugar", "Tempo", "Provas", "Conceito", "Objeto", "Classificação",
+                "Preservação do local de crime", "Requisitos", "Ônus da prova", "Provas ilícitas",
+                "Prova pericial", "Interrogatório", "Confissão", "Ofendido", "Testemunhas",
+                "Reconhecimento de pessoas e coisas", "Acareação", "Documentos", "Indícios",
+                "Busca e apreensão", "Busca pessoal", "Busca domiciliar", "Requisitos", "Restrições",
+                "Horários", "Prisão", "Conceito", "Formalidades", "Espécies", "Mandado de prisão",
+                "Cumprimento", "Prisão em flagrante", "Identificação criminal", "Diligências investigatórias"
+            ] },
+            { nome: "Legislação Especial", topicos: [
+                "Lei nº 5.553/1968 — Documentos de identificação", "Lei nº 12.037/2009 — Identificação criminal",
+                "Lei nº 8.069/1990 — Estatuto da Criança e do Adolescente",
+                "Lei nº 8.072/1990 — Crimes Hediondos", "Decreto nº 1.655/1995", "Decreto nº 9.662/2019",
+                "Lei nº 9.099/1995 — Juizados Especiais", "Lei nº 9.455/1997 — Crimes de Tortura",
+                "Lei nº 9.605/1998 — Crimes Ambientais", "Lei nº 10.826/2003 — Estatuto do Desarmamento",
+                "Lei nº 11.343/2006 — Lei de Drogas", "Lei nº 12.850/2013 — Organizações Criminosas",
+                "Lei nº 13.675/2018 — Sistema Único de Segurança Pública",
+                "Lei nº 13.869/2019 — Abuso de Autoridade"
+            ] },
+            { nome: "Direitos Humanos", topicos: [
+                "Direitos humanos na Constituição", "Tratados internacionais de direitos humanos",
+                "Declaração Universal dos Direitos Humanos",
+                "Convenção Americana sobre Direitos Humanos — Pacto de San José da Costa Rica"
+            ] }
+        ];
+
+        // ----- ESTADO -----
+        let progresso = {}; // key: "disciplina|topico" -> true/false
+        let cronograma = []; // array de objetos
+        let diasEstudadosSet = new Set(); // string "YYYY-MM-DD"
+
+        // ----- REFS -----
+        const container = document.getElementById('containerDisciplinas');
+        const progressoDisciplinasEl = document.getElementById('progressoDisciplinas');
+        const corpoCrono = document.getElementById('corpoCrono');
+
+        // ----- INICIALIZAÇÃO / PERSISTÊNCIA -----
+        function carregarDados() {
+            try {
+                const p = localStorage.getItem('prf_progresso');
+                if (p) progresso = JSON.parse(p);
+                const c = localStorage.getItem('prf_cronograma');
+                if (c) cronograma = JSON.parse(c);
+                const d = localStorage.getItem('prf_dias_estudados');
+                if (d) diasEstudadosSet = new Set(JSON.parse(d));
+            } catch (e) { console.warn('erro ao carregar', e); }
+        }
+
+        function salvarProgresso() {
+            localStorage.setItem('prf_progresso', JSON.stringify(progresso));
+        }
+        function salvarCronograma() {
+            localStorage.setItem('prf_cronograma', JSON.stringify(cronograma));
+            localStorage.setItem('prf_dias_estudados', JSON.stringify([...diasEstudadosSet]));
+        }
+
+        // ----- UTILS -----
+        function chaveTopico(disciplina, topico) { return `${disciplina}|${topico}`; }
+
+        function getTopicoStatus(disciplina, topico) {
+            return !!progresso[chaveTopico(disciplina, topico)];
+        }
+
+        function toggleTopico(disciplina, topico, checked) {
+            const key = chaveTopico(disciplina, topico);
+            if (checked) {
+                progresso[key] = true;
+                // registrar dia estudado (data atual)
+                const hoje = new Date().toISOString().split('T')[0];
+                diasEstudadosSet.add(hoje);
+            } else {
+                delete progresso[key];
+            }
+            salvarProgresso();
+            salvarCronograma();
+            renderizarTudo();
+        }
+
+        function contarDisciplina(disciplina) {
+            const topicos = disciplinasRaw.find(d => d.nome === disciplina)?.topicos || [];
+            let estudados = 0;
+            topicos.forEach(t => { if (getTopicoStatus(disciplina, t)) estudados++; });
+            return { total: topicos.length, estudados };
+        }
+
+        function totalGeral() {
+            let total = 0, estudados = 0;
+            disciplinasRaw.forEach(d => {
+                const c = contarDisciplina(d.nome);
+                total += c.total;
+                estudados += c.estudados;
+            });
+            return { total, estudados };
+        }
+
+        function diasEstudadosCount() { return diasEstudadosSet.size; }
+
+        // sequencia atual (dias consecutivos a partir de hoje)
+        function calcularSequencia() {
+            if (diasEstudadosSet.size === 0) return 0;
+            const hoje = new Date();
+            let seq = 0;
+            for (let i = 0; i < 365; i++) {
+                const d = new Date(hoje);
+                d.setDate(d.getDate() - i);
+                const ds = d.toISOString().split('T')[0];
+                if (diasEstudadosSet.has(ds)) seq++;
+                else break;
+            }
+            return seq;
+        }
+
+        // ----- RENDERIZAÇÃO PRINCIPAL -----
+        function renderizarTudo() {
+            renderizarChecklist();
+            renderizarProgressoDisciplinas();
+            renderizarDashboard();
+            renderizarCronograma();
+            renderizarCalendario();
+            atualizarListaDisciplinas();
+        }
+
+        // ---- CHECKLIST ----
+        let filtroAtual = 'todas';
+        let buscaAtual = '';
+
+        function renderizarChecklist() {
+            const busca = buscaAtual.toLowerCase().trim();
+            let html = '';
+            disciplinasRaw.forEach(disciplina => {
+                const { total, estudados } = contarDisciplina(disciplina.nome);
+                const pct = total ? Math.round((estudados / total) * 100) : 0;
+                const concluida = total > 0 && estudados === total;
+                let topicosFiltrados = disciplina.topicos.filter(t => {
+                    const status = getTopicoStatus(disciplina.nome, t);
+                    if (filtroAtual === 'estudadas' && !status) return false;
+                    if (filtroAtual === 'nao' && status) return false;
+                    if (busca && !t.toLowerCase().includes(busca)) return false;
+                    return true;
+                });
+                if (topicosFiltrados.length === 0) return;
+                const classeConcluida = concluida ? 'concluida' : '';
+                html += `<div class="disciplina ${classeConcluida}">`;
+                html += `<div class="disciplina-header" data-disciplina="${disciplina.nome}">
+                            <span>${disciplina.nome}</span>
+                            <span class="badge">${estudados}/${total}</span>
+                        </div>`;
+                html += `<div class="topicos aberto">`;
+                topicosFiltrados.forEach(t => {
+                    const marcado = getTopicoStatus(disciplina.nome, t);
+                    const cls = marcado ? 'marcado' : '';
+                    html += `<div class="topico-item ${cls}">
+                                <input type="checkbox" ${marcado ? 'checked' : ''} 
+                                    data-disciplina="${disciplina.nome}" data-topico="${t}">
+                                <label>${t}</label>
+                            </div>`;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html || '<p style="color:#64748b;padding:12px;">Nenhum tópico encontrado.</p>';
+
+            // eventos checkboxes
+            container.querySelectorAll('.topico-item input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', function(e) {
+                    const disciplina = this.dataset.disciplina;
+                    const topico = this.dataset.topico;
+                    toggleTopico(disciplina, topico, this.checked);
+                });
+            });
+
+            // toggle expansão
+            container.querySelectorAll('.disciplina-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const topicos = this.nextElementSibling;
+                    if (topicos) topicos.classList.toggle('aberto');
+                });
+            });
+        }
+
+        // ---- PROGRESSO DISCIPLINAS ----
+        function renderizarProgressoDisciplinas() {
+            let html = '';
+            disciplinasRaw.forEach(d => {
+                const { total, estudados } = contarDisciplina(d.nome);
+                const pct = total ? Math.round((estudados / total) * 100) : 0;
+                html += `<div class="barra-disciplina">
+                            <span class="nome">${d.nome}</span>
+                            <div class="barra"><div class="fill" style="width:${pct}%"></div></div>
+                            <span class="pct">${pct}%</span>
+                        </div>`;
+            });
+            progressoDisciplinasEl.innerHTML = html;
+        }
+
+        // ---- DASHBOARD ----
+        function renderizarDashboard() {
+            const { total, estudados } = totalGeral();
+            const restantes = total - estudados;
+            const pct = total ? Math.round((estudados / total) * 100) : 0;
+            document.getElementById('totalEstudados').textContent = estudados;
+            document.getElementById('totalRestantes').textContent = restantes;
+            document.getElementById('pctConcluido').textContent = pct + '%';
+            document.getElementById('diasEstudados').textContent = diasEstudadosCount();
+            document.getElementById('progressoTexto').textContent = `${estudados} / ${total}`;
+            document.getElementById('percentualTexto').textContent = pct + '%';
+            document.getElementById('progressoBarra').style.width = pct + '%';
+            document.getElementById('sequenciaAtual').textContent = calcularSequencia();
+        }
+
+        // ---- CRONOGRAMA ----
+        function renderizarCronograma() {
+            if (!corpoCrono) return;
+            if (cronograma.length === 0) {
+                corpoCrono.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Nenhum estudo programado.</td></tr>`;
+                return;
+            }
+            let html = '';
+            cronograma.forEach((item, idx) => {
+                const statusCls = item.status === 'Concluído' ? 'concluido' : '';
+                const concluido = item.status === 'Concluído';
+                html += `<tr>
+                            <td>${item.data || ''}</td>
+                            <td>${item.disciplina || ''}</td>
+                            <td>${item.topico || ''}</td>
+                            <td>${item.horaInicio || ''}–${item.horaFim || ''}</td>
+                            <td><span class="status-badge ${statusCls}">${item.status || 'Planejado'}</span></td>
+                            <td>
+                                ${!concluido ? `<button class="btn-acao concluir" data-index="${idx}">Concluir</button>` : ''}
+                                <button class="btn-acao" data-remove="${idx}" style="border-color:#fca5a5;">🗑️</button>
+                            </td>
+                        </tr>`;
+            });
+            corpoCrono.innerHTML = html;
+
+            // eventos concluir / remover
+            corpoCrono.querySelectorAll('.btn-acao.concluir').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    if (!isNaN(idx) && cronograma[idx]) {
+                        cronograma[idx].status = 'Concluído';
+                        // registrar dia estudado
+                        const data = cronograma[idx].data || new Date().toISOString().split('T')[0];
+                        diasEstudadosSet.add(data);
+                        salvarCronograma();
+                        renderizarTudo();
+                    }
+                });
+            });
+            corpoCrono.querySelectorAll('[data-remove]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.remove);
+                    if (!isNaN(idx) && confirm('Remover este item do cronograma?')) {
+                        cronograma.splice(idx, 1);
+                        salvarCronograma();
+                        renderizarTudo();
+                    }
+                });
+            });
+        }
+
+        function adicionarCronograma() {
+            const data = document.getElementById('cronoData').value;
+            const disciplina = document.getElementById('cronoDisciplina').value.trim();
+            const topico = document.getElementById('cronoTopico').value.trim();
+            const horaInicio = document.getElementById('cronoHoraInicio').value;
+            const horaFim = document.getElementById('cronoHoraFim').value;
+            const obs = document.getElementById('cronoObs').value.trim();
+            const status = document.getElementById('cronoStatus').value;
+            if (!disciplina || !topico) { alert('Preencha disciplina e tópico.'); return; }
+            cronograma.push({ data, disciplina, topico, horaInicio, horaFim, obs, status });
+            salvarCronograma();
+            renderizarTudo();
+        }
+
+        function atualizarListaDisciplinas() {
+            const datalist = document.getElementById('listaDisciplinas');
+            datalist.innerHTML = disciplinasRaw.map(d => `<option value="${d.nome}">`).join('');
+        }
+
+        // ---- CALENDÁRIO ----
+        let mesCal = new Date().getMonth();
+        let anoCal = new Date().getFullYear();
+
+        function renderizarCalendario() {
+            const grid = document.getElementById('calGrid');
+            const titulo = document.getElementById('calTitulo');
+            titulo.textContent = new Date(anoCal, mesCal).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const primeiroDia = new Date(anoCal, mesCal, 1).getDay();
+            const diasNoMes = new Date(anoCal, mesCal + 1, 0).getDate();
+            const hoje = new Date().toISOString().split('T')[0];
+
+            let html = '';
+            // cabeçalho
+            const diasSemana = ['Dom','Seg','Ter','Qua','Qui','Sex','Sab'];
+            diasSemana.forEach(d => html += `<div style="font-size:0.7rem;font-weight:600;text-align:center;color:#475569;">${d}</div>`);
+
+            for (let i = 0; i < primeiroDia; i++) html += `<div></div>`;
+
+            for (let d = 1; d <= diasNoMes; d++) {
+                const dataStr = `${anoCal}-${String(mesCal+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const temEstudo = diasEstudadosSet.has(dataStr);
+                const cls = temEstudo ? 'tem-estudo' : '';
+                const isHoje = dataStr === hoje ? ' style="border-color:#2563eb;border-width:2px;"' : '';
+                html += `<div class="dia ${cls}" data-data="${dataStr}"${isHoje}>
+                            <span class="dia-num">${d}</span>
+                            ${temEstudo ? '<span class="dot"></span>' : ''}
+                        </div>`;
+            }
+            grid.innerHTML = html;
+
+            // clique no dia -> mostrar estudos
+            grid.querySelectorAll('.dia').forEach(el => {
+                el.addEventListener('click', function() {
+                    const data = this.dataset.data;
+                    if (!data) return;
+                    const items = cronograma.filter(item => item.data === data);
+                    const detalhes = document.getElementById('calDetalhes');
+                    if (items.length === 0) {
+                        detalhes.innerHTML = `<span style="color:#64748b;">📌 Nenhum estudo em ${data}</span>`;
+                    } else {
+                        let txt = `<strong>📚 ${data}</strong><ul style="margin:6px 0 0 16px;font-size:0.8rem;">`;
+                        items.forEach(item => {
+                            txt += `<li>${item.disciplina} — ${item.topico} (${item.status})</li>`;
+                        });
+                        txt += '</ul>';
+                        detalhes.innerHTML = txt;
+                    }
+                });
+            });
+        }
+
+        // ---- FILTROS E BUSCA ----
+        function configurarFiltros() {
+            document.querySelectorAll('[data-filtro]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-filtro]').forEach(b => b.classList.remove('ativo'));
+                    this.classList.add('ativo');
+                    filtroAtual = this.dataset.filtro;
+                    renderizarChecklist();
+                });
+            });
+            document.getElementById('buscaTopico').addEventListener('input', function() {
+                buscaAtual = this.value;
+                renderizarChecklist();
+            });
+        }
+
+        // ---- EXPORTAR / IMPORTAR / RESET ----
+        function exportarDados() {
+            const dados = { progresso, cronograma, diasEstudados: [...diasEstudadosSet] };
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'prf_estudos_backup.json';
+            a.click();
+        }
+
+        function importarDados(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if (dados.progresso) progresso = dados.progresso;
+                    if (dados.cronograma) cronograma = dados.cronograma;
+                    if (dados.diasEstudados) diasEstudadosSet = new Set(dados.diasEstudados);
+                    salvarProgresso();
+                    salvarCronograma();
+                    renderizarTudo();
+                    alert('Dados importados com sucesso!');
+                } catch (err) { alert('Erro ao importar: formato inválido.'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetarProgresso() {
+            if (confirm('⚠️ Tem certeza que deseja apagar todo o progresso e cronograma?')) {
+                if (confirm('Essa ação é irreversível! Confirmar?')) {
+                    progresso = {};
+                    cronograma = [];
+                    diasEstudadosSet = new Set();
+                    salvarProgresso();
+                    salvarCronograma();
+                    renderizarTudo();
+                }
+            }
+        }
+
+        // ----- INICIALIZAÇÃO -----
+        function init() {
+            carregarDados();
+            renderizarTudo();
+            configurarFiltros();
+
+            // eventos cronograma
+            document.getElementById('btnAdicionarCrono').addEventListener('click', adicionarCronograma);
+
+            // navegação calendário
+            document.getElementById('calAnterior').addEventListener('click', function() {
+                mesCal--;
+                if (mesCal < 0) { mesCal = 11; anoCal--; }
+                renderizarCalendario();
+            });
+            document.getElementById('calProximo').addEventListener('click', function() {
+                mesCal++;
+                if (mesCal > 11) { mesCal = 0; anoCal++; }
+                renderizarCalendario();
+            });
+
+            // exportar / importar / reset
+            document.getElementById('exportarJSON').addEventListener('click', exportarDados);
+            document.getElementById('importarJSON').addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                if (this.files.length) importarDados(this.files[0]);
+                this.value = '';
+            });
+            document.getElementById('resetarProgresso').addEventListener('click', resetarProgresso);
+
+            // atalho para data padrão
+            const hojeInput = document.getElementById('cronoData');
+            if (hojeInput) hojeInput.value = new Date().toISOString().split('T')[0];
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
